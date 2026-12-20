@@ -80,6 +80,14 @@ class PostTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrorFor($field);
     }
 
+    public function test_broken_characters_are_cleaned_up(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/api/v1/posts', ['content' => "a\xFFb\0c"])->assertCreated();
+        $this->actingAs($user)->getJson('/api/v1/posts')->assertOk()->assertJsonPath('data.0.content', 'a?bc');
+    }
+
     #[TestWith(['abc'])]
     #[TestWith(['99999999999999999999'])]
     public function test_impossible_ids_are_not_found(string $id): void
