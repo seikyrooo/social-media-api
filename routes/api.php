@@ -1,43 +1,36 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\LikesController;
 use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\PostsController;
-use App\Http\Controllers\JWTAuthController;
-use App\Http\Middleware\JWTMiddleware;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function() {
-    //  Handle Auth
-    Route::post('/register', [JWTAuthController::class, 'register']);
-    Route::post('/login', [JWTAuthController::class, 'login']);
-
-    // Posts
-    Route::middleware(JWTMiddleware::class)->prefix('posts')->group(function () {
-        Route::get('/', [PostsController::class, 'index']); // Mendapatkan semua data posts
-        Route::post('/', [PostsController::class, 'store']); // Menambahkan data posts
-        Route::get('/{id}', [PostsController::class, 'show']); // Mencari data posts
-        Route::put('/{id}', [PostsController::class, 'update']); // Mengubah data posts
-        Route::delete('/{id}', [PostsController::class, 'destroy']); // Menghapus data posts
+Route::prefix('api/v1')->group(function () {
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('register', [AuthController::class, 'register']);
+        Route::post('login', [AuthController::class, 'login']);
     });
 
-    // Comments
-    Route::middleware(JWTMiddleware::class)->prefix('comments')->group(function () {
-        Route::post('/', [CommentsController::class, 'store']); // Menambahkan data message
-        Route::delete('/{id}', [CommentsController::class, 'destroy']); // Menghapus data message
-    });
-    // Likes
-    Route::middleware(JWTMiddleware::class)->prefix('likes')->group(function () {
-        Route::post('/', [LikesController::class, 'store']); // Menambahkan data like
-        Route::delete('/{id}', [LikesController::class, 'destroy']); // Menghapus data like
-    });
-    // Messages
-    Route::middleware(JWTMiddleware::class)->prefix('messages')->group(function () {
-        Route::post('/', [MessagesController::class, 'store']); // Kirim Message
-        Route::get('/{id}', [MessagesController::class, 'show']); // Melihat detail message
-        Route::get('/getMessages/{user_id}', [MessagesController::class, 'getMessages']); // Melihat message by user_id
-        Route::delete('/{id}', [MessagesController::class, 'destroy']); // Menghapus data message
+    Route::middleware('auth')->group(function () {
+        Route::post('logout', [AuthController::class, 'logout']);
+
+        Route::get('posts', [PostsController::class, 'index']);
+        Route::post('posts', [PostsController::class, 'store']);
+        Route::get('posts/{id}', [PostsController::class, 'show']);
+        Route::put('posts/{id}', [PostsController::class, 'update']);
+        Route::delete('posts/{id}', [PostsController::class, 'destroy']);
+
+        Route::post('comments', [CommentsController::class, 'store']);
+        Route::delete('comments/{id}', [CommentsController::class, 'destroy']);
+
+        Route::post('likes', [LikesController::class, 'store']);
+        Route::delete('likes/{id}', [LikesController::class, 'destroy']);
+
+        Route::post('messages', [MessagesController::class, 'store']);
+        Route::get('messages/{id}', [MessagesController::class, 'show']);
+        Route::get('messages/getMessages/{user_id}', [MessagesController::class, 'getMessages']);
+        Route::delete('messages/{id}', [MessagesController::class, 'destroy']);
     });
 });
