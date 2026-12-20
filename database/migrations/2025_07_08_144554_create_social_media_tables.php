@@ -6,27 +6,33 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
-            $table->integer('user_id');
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->text('content');
             $table->string('image_url')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
+
         Schema::create('comments', function (Blueprint $table) {
             $table->id();
-            $table->integer('post_id');
-            $table->integer('user_id');
+            $table->foreignId('post_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->text('comment');
             $table->timestamps();
             $table->softDeletes();
         });
+
+        Schema::create('likes', function (Blueprint $table) {
+            $table->foreignId('post_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+            $table->primary(['post_id', 'user_id']);
+        });
+
         Schema::create('messages', function (Blueprint $table) {
             $table->id();
             $table->integer('sender_id');
@@ -35,23 +41,13 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
-        Schema::create('likes', function (Blueprint $table) {
-            $table->id();
-            $table->integer('user_id');
-            $table->integer('post_id');
-            $table->timestamps();
-            $table->softDeletes();
-        });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('posts');
+        Schema::dropIfExists('messages');
         Schema::dropIfExists('likes');
         Schema::dropIfExists('comments');
-        Schema::dropIfExists('messages');
+        Schema::dropIfExists('posts');
     }
 };

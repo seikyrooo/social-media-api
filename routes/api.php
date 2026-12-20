@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CommentsController;
-use App\Http\Controllers\LikesController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\LikeController;
 use App\Http\Controllers\MessagesController;
-use App\Http\Controllers\PostsController;
+use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
+
+// Anything else cannot be an id, and PostgreSQL would answer it with an error.
+Route::patterns(array_fill_keys(['post', 'comment'], '[0-9]{1,18}'));
 
 Route::prefix('api/v1')->group(function () {
     Route::middleware('throttle:10,1')->group(function () {
@@ -16,18 +19,11 @@ Route::prefix('api/v1')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
 
-        Route::get('posts', [PostsController::class, 'index']);
-        Route::post('posts', [PostsController::class, 'store']);
-        Route::get('posts/{id}', [PostsController::class, 'show']);
-        Route::put('posts/{id}', [PostsController::class, 'update']);
-        Route::delete('posts/{id}', [PostsController::class, 'destroy']);
+        Route::apiResource('posts', PostController::class);
+        Route::put('posts/{post}/like', [LikeController::class, 'store']);
+        Route::delete('posts/{post}/like', [LikeController::class, 'destroy']);
 
-        Route::post('comments', [CommentsController::class, 'store']);
-        Route::delete('comments/{id}', [CommentsController::class, 'destroy']);
-
-        Route::post('likes', [LikesController::class, 'store']);
-        Route::delete('likes/{id}', [LikesController::class, 'destroy']);
-
+        Route::apiResource('posts.comments', CommentController::class)->shallow()->only('store', 'destroy');
         Route::post('messages', [MessagesController::class, 'store']);
         Route::get('messages/{id}', [MessagesController::class, 'show']);
         Route::get('messages/getMessages/{user_id}', [MessagesController::class, 'getMessages']);
