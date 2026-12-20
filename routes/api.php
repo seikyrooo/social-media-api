@@ -7,6 +7,15 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
 
+// Lists the endpoints, so opening the address in a browser shows what is there.
+Route::get('/', fn () => response()->json(
+    collect(Route::getRoutes())
+        ->filter(fn ($route) => str_starts_with($route->uri(), 'api/'))
+        ->map(fn ($route) => $route->methods()[0].' /'.$route->uri())
+        ->values(),
+    options: JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
+));
+
 // Anything else cannot be an id, and PostgreSQL would answer it with an error.
 Route::patterns(array_fill_keys(['post', 'comment', 'user', 'message'], '[0-9]{1,18}'));
 
