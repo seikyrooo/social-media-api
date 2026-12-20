@@ -1,0 +1,10 @@
+.dockerignore
+.env
+.git
+.phpunit.cache
+Dockerfile
+README.md
+compose.yaml
+database/*.sqlite
+storage/logs/*.log
+vendor
